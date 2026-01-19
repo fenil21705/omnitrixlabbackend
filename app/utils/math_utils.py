@@ -16,6 +16,9 @@ def cosine_similarity(v1, v2):
 def euclidean_distance(v1, v2):
     return math.sqrt(sum((x - y)**2 for x, y in zip(v1, v2)))
 
+def manhattan_distance(v1, v2):
+    return sum(abs(x - y) for x, y in zip(v1, v2))
+
 def subtract_vectors(v1, v2):
     return [x - y for x, y in zip(v1, v2)]
 
