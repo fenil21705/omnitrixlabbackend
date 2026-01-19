@@ -14,7 +14,7 @@ def get_similarity(
     df, _ = load_data()
 
     return compute_similarity(
-        df=df,
+        data_list=df,
         alien_id=alien_id,
         metric=metric,
         top_k=top_k
