@@ -3,6 +3,10 @@ from app.routes import aliens, similarity, projection, powers, clustering
 from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI(title="Omnitrix Lab API")
 
+@app.get("/")
+def read_root():
+    return {"status": "ok", "message": "Omnitrix API is running"}
+
 # ✅ CORS CONFIG
 app.add_middleware(
     CORSMiddleware,
