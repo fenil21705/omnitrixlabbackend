@@ -1,5 +1,3 @@
-import numpy as np
-import pandas as pd
 from app.utils.math_utils import (
     cosine_similarity,
     euclidean_distance,
@@ -23,7 +21,7 @@ METRIC_FN = {
 
 
 def compute_similarity(
-    df: pd.DataFrame,
+    data_list: list,
     alien_id: str,
     metric: str = "cosine",
     top_k: int = 3
@@ -31,53 +29,45 @@ def compute_similarity(
     if metric not in METRIC_FN:
         raise ValueError("Invalid similarity metric")
 
-    df = df.copy()
-
-    # Ensure numeric + no NaN
-    df[FEATURE_COLS] = df[FEATURE_COLS].fillna(0).astype(float)
-
-    target_row = df[df["id"] == alien_id]
-    if target_row.empty:
+    # Find target
+    target_row = next((row for row in data_list if row["id"] == alien_id), None)
+    
+    if not target_row:
         raise ValueError("Alien not found")
 
-    target_vec = target_row[FEATURE_COLS].values[0]
+    target_vec = [float(target_row.get(f, 0)) for f in FEATURE_COLS]
     metric_fn = METRIC_FN[metric]
 
     results = []
 
-    for _, row in df.iterrows():
+    for row in data_list:
         if row["id"] == alien_id:
             continue
 
-        vec = row[FEATURE_COLS].values
+        vec = [float(row.get(f, 0)) for f in FEATURE_COLS]
         score = metric_fn(target_vec, vec)
 
         results.append({
-    "id": row["id"],
-    "display_name": row["display_name"],
-    "original_name": row["original_name"],
-    "image_url": row["image_url"],
-    "score": round(score, 4),
-    "stats": {
-        "strength": row["strength"],
-        "speed": row["speed"],
-        "intelligence": row["intelligence"],
-        "durability": row["durability"],
-        "power": row["power"],
-        "combat": row["combat"],
-    }
-})
+            "id": row["id"],
+            "display_name": row["display_name"],
+            "original_name": row["original_name"],
+            "image_url": row["image_url"],
+            "score": round(score, 4),
+            "stats": {f: float(row.get(f, 0)) for f in FEATURE_COLS}
+        })
 
 
     # Sorting logic
     if metric == "cosine":
+        # Higher score = more similar
         results.sort(key=lambda x: x["score"], reverse=True)
-        opposite = results[-1]
+        opposite = results[-1] if results else None
         similar = results[:top_k]
     else:
+        # Lower distance = more similar
         results.sort(key=lambda x: x["score"])
         similar = results[:top_k]
-        opposite = results[-1]
+        opposite = results[-1] if results else None
 
     return {
         "query": alien_id,
