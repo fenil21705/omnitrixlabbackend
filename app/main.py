@@ -10,13 +10,8 @@ def read_root():
 # ✅ CORS CONFIG
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "https://omnitrixlab.vercel.app",
-        "https://omnitrixlabbackend.vercel.app",
-        "*", 
-    ],
-    allow_credentials=True,
+    allow_origins=["*"],  # Allow ALL origins
+    allow_credentials=False, # No cookies needed for this public API
     allow_methods=["*"],
     allow_headers=["*"],
 )
